@@ -13,6 +13,20 @@ pipeline {
             }
         }
 
+        stage('Unit Tests + JaCoCo') {
+            steps {
+                sh './mvnw -B clean package -Dtest=OwnerUnitTests'
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh './mvnw -B sonar:sonar -Dsonar.projectKey=petclinic -Dsonar.projectName=petclinic'
+                }
+            }
+        }
+
         stage('Docker Image') {
             steps {
                 sh 'docker build -t $IMAGE_NAME:$IMAGE_TAG -t $IMAGE_NAME:latest .'
